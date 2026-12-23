@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel DAS · Simples Nacional</title>
+<style>
+:root{--or:#d64000;--or2:#fa6400;--navy:#0f2a4a;--navy2:#1d4a7a;--ink:#1f2933;--mut:#667085;--line:#e3e7ee;--bg:#f4f6fa;--card:#fff;--ok:#1a7f4b;--warn:#b7791f;--err:#c0392b;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:10px 20px;max-width:1500px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{background:var(--or);color:#fff;font-weight:800;border-radius:8px;padding:6px 10px;letter-spacing:.5px}
+.brand b{font-size:16px;display:block;line-height:1.1}
+.brand small{opacity:.75;font-size:12px}
+.empresa{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.empresa select{min-width:230px;background:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:600;color:var(--navy)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:#eef2f8}
+.btn.or{background:var(--or);border-color:var(--or);color:#fff}
+.btn.or:hover{background:var(--or2)}
+.btn.gh{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.btn.gh:hover{background:rgba(255,255,255,.22)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.danger{color:var(--err)}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+#saved{font-size:12px;opacity:.8}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.empinfo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:12px}
+.empinfo h1{font-size:22px;margin:0;color:var(--navy)}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut)}
+.chip b{color:var(--ink)}
+.anobar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 16px;cursor:pointer;font-weight:700;color:var(--navy)}
+.pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 16px;cursor:pointer;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--or);border-color:var(--or)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.card h3{margin:14px 0 6px;font-size:14px;color:var(--navy)}
+.grid{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;border-top:4px solid var(--navy2)}
+.kpi.or{border-top-color:var(--or)}
+.kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--navy);margin:2px 0}
+.kpi .s{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:#e8ecf3;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--navy2)}
+.bar>i.w{background:var(--warn)}.bar>i.e{background:var(--err)}
+.dica{background:#fff7ed;border-left:4px solid var(--or2);padding:8px 12px;border-radius:6px;color:#6b3a14;margin:8px 0;font-size:13px}
+body:not(.did) .dica{display:none}
+.alert{padding:9px 12px;border-radius:8px;margin:6px 0;font-size:13px}
+.alert.w{background:#fff6e0;border:1px solid #f1d99a;color:#7a5a05}
+.alert.e{background:#fdecea;border:1px solid #f3b7b0;color:#8a2218}
+.alert.i{background:#e9f1fb;border:1px solid #bcd3ee;color:#1d4a7a}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#eef2f8;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tr.sel td{background:#fff3ea}
+tbody tr:hover td{background:#f8fafd}
+tr.sel:hover td{background:#fff3ea}
+tfoot td{font-weight:800;background:#eef2f8;border-top:2px solid var(--navy2)}
+td input.in,td select,.f input,.f select{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;width:100%}
+td input.in{text-align:right;min-width:104px;font-weight:600;border-color:#c9d3e3;background:#fbfdff}
+td input.in:focus,input:focus,select:focus{outline:2px solid var(--or2);outline-offset:0}
+td select{min-width:120px}
+td input.obs{min-width:120px;text-align:left}
+td.strong{font-weight:800;color:var(--or)}
+td.mes{font-weight:700}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:#eef2f8;color:var(--mut);margin-left:4px;vertical-align:middle;font-weight:600}
+.badge.o{background:#ffe8da;color:var(--or)}
+.badge:empty{display:none}
+#tblAnexo td input.in{min-width:68px}
+#tblAnexo td,#tblAnexo th{text-align:right}
+#tblAnexo td:nth-child(-n+2),#tblAnexo th:nth-child(-n+2){text-align:left}
+td.mes .mini{margin-left:6px;vertical-align:middle}
+.mini{border:1px solid var(--line);background:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;color:var(--navy);font-weight:800;line-height:1}
+.mini:hover{background:var(--or);color:#fff;border-color:var(--or)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:8px 10px 8px 42px;border-left:3px solid var(--line);margin-left:12px;margin-bottom:4px}
+.steps li::before{content:counter(s);position:absolute;left:-15px;top:7px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:26px;font-weight:800;font-size:13px}
+.steps li.final{border-color:var(--or)}
+.steps li.final::before{background:var(--or)}
+.eq{font-family:Consolas,monospace;background:#f3f6fb;padding:2px 6px;border-radius:5px;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stack{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:8px 0;background:#e8ecf3}
+.stack div{height:100%}
+.faixas{display:flex;gap:4px;margin:10px 0 4px}
+.faixas div{flex:1;text-align:center;padding:6px 2px;background:#e8ecf3;border-radius:6px;font-size:11px;color:var(--mut);position:relative}
+.faixas div.on{background:var(--or);color:#fff;font-weight:800}
+.faixas div.pass{background:#cfd8e6;color:var(--navy)}
+.f{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.f label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:600}
+.f .full{grid-column:1/-1}
+.f label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.f label.chk input{width:auto}
+.ov{position:fixed;inset:0;background:rgba(15,42,74,.55);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:5vh 12px;overflow:auto}
+.dlg{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{margin:0 0 12px;font-size:18px;color:var(--navy)}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.err{color:var(--err);font-size:12px;min-height:16px;margin-top:6px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
+.empty{text-align:center;padding:60px 20px}
+.empty h2{font-size:24px;color:var(--navy)}
+.pcol{color:var(--mut);font-size:12px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
+.gl dt{font-weight:700;color:var(--navy);margin-top:10px}
+.gl dd{margin:2px 0 0 0}
+.okc{color:var(--ok);font-weight:700}.erc{color:var(--err);font-weight:700}
+@media(max-width:700px){.f{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media print{.top,.tabs,.anobar,.btn,.mini{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body class="did">
+<header class="top"><div class="row">
+  <div class="brand"><span class="logo">DAS</span><div><b>Painel DAS · Simples Nacional</b><small>Apuração mensal por empresa</small></div></div>
+  <div class="empresa">
+    <button class="btn gh" id="btnPrev" title="Empresa anterior">◀</button>
+    <select id="selEmp" title="Alternar entre empresas"></select>
+    <button class="btn gh" id="btnNext" title="Próxima empresa">▶</button>
+    <button class="btn or" id="btnNova">+ Nova empresa</button>
+    <button class="btn gh" id="btnEdit">Editar dados</button>
+    <button class="btn gh" id="btnDel">Excluir</button>
+  </div>
+  <div class="empresa">
+    <button class="btn gh" id="btnExp" title="Baixar um arquivo de backup com todas as empresas">Backup</button>
+    <button class="btn gh" id="btnImp" title="Carregar um backup">Importar</button>
+    <input type="file" id="fileImp" accept=".json,application/json" hidden>
+    <label class="sw"><input type="checkbox" id="chkDid" checked>Modo didático</label>
+    <span id="saved"></span>
+  </div>
+</div></header>
+<main class="wrap" id="app"></main>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MES3=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const TAXES=['IRPJ','CSLL','COFINS','PIS','CPP','IPI','ICMS','ISS'];
+const TAX_COLORS={IRPJ:'#1d4a7a',CSLL:'#4f86c6',COFINS:'#d64000',PIS:'#f39c5a',CPP:'#5b6770',IPI:'#8e6bbf',ICMS:'#2a9d8f',ISS:'#d4a72c'};
+const ATE=[180000,360000,720000,1800000,3600000,4800000];
+const LIM_ANUAL=4800000;
+const SUBLIMITE=3600000;
+
+const DEFAULTS={
+ I:{nome:'Anexo I — Comércio',taxes:['IRPJ','CSLL','COFINS','PIS','CPP','ICMS'],
+  aliq:[4,7.3,9.5,10.7,14.3,19],ded:[0,5940,13860,22500,87300,378000],
+  rep:[[5.5,3.5,12.74,2.76,41.5,34],[5.5,3.5,12.74,2.76,41.5,34],[5.5,3.5,12.74,2.76,42,33.5],[5.5,3.5,12.74,2.76,42,33.5],[5.5,3.5,12.74,2.76,42,33.5],[13.5,10,28.27,6.13,42.1,0]]},
+ II:{nome:'Anexo II — Indústria',taxes:['IRPJ','CSLL','COFINS','PIS','CPP','IPI','ICMS'],
+  aliq:[4.5,7.8,10,11.2,14.7,30],ded:[0,5940,13860,22500,85500,720000],
+  rep:[[5.5,3.5,11.51,2.49,37.5,7.5,32],[5.5,3.5,11.51,2.49,37.5,7.5,32],[5.5,3.5,11.51,2.49,37.5,7.5,32],[5.5,3.5,11.51,2.49,37.5,7.5,32],[5.5,3.5,11.51,2.49,37.5,7.5,32],[8.5,7.5,20.96,4.54,23.5,35,0]]},
+ III:{nome:'Anexo III — Serviços (locação de bens móveis e demais não listados no §5º-C)',taxes:['IRPJ','CSLL','COFINS','PIS','CPP','ISS'],
+  aliq:[6,11.2,13.5,16,21,33],ded:[0,9360,17640,35640,125640,648000],
+  rep:[[4,3.5,12.82,2.78,43.4,33.5],[4,3.5,14.05,3.05,43.4,32],[4,3.5,13.64,2.96,43.4,32.5],[4,3.5,13.64,2.96,43.4,32.5],[4,3.5,12.82,2.78,43.4,33.5],[35,15,16.03,3.47,30.5,0]]},
+ IV:{nome:'Anexo IV — Serviços do §5º-C (construção, vigilância, limpeza, advocacia…)',taxes:['IRPJ','CSLL','COFINS','PIS','ISS'],
+  aliq:[4.5,9,10.2,14,22,33],ded:[0,8100,12420,39780,183780,828000],
+  rep:[[18.8,15.2,17.67,3.83,44.5],[19.8,15.2,20.55,4.45,40],[20.8,15.2,19.73,4.27,40],[17.8,19.2,18.9,4.1,40],[18.8,19.2,18.08,3.92,40],[53.5,21.5,20.55,4.45,0]]},
+ V:{nome:'Anexo V — Serviços intelectuais (§5º-I)',taxes:['IRPJ','CSLL','COFINS','PIS','CPP','ISS'],
+  aliq:[15.5,18,19.5,20.5,23,30.5],ded:[0,4500,9900,17100,62100,540000],
+  rep:[[25,15,14.1,3.05,28.85,14],[23,15,14.1,3.05,27.85,17],[24,15,14.92,3.23,23.85,19],[21,15,15.74,3.41,23.85,21],[23,12.5,14.1,3.05,23.85,23.5],[35,15.5,16.44,3.56,29.5,0]]}
+};
+const ESP={III:{limite:0.1492537,rep:{IRPJ:6.02,CSLL:5.26,COFINS:19.28,PIS:4.18,CPP:65.26}},IV:{limite:0.125,rep:{IRPJ:31.33,CSLL:32,COFINS:30.13,PIS:6.54}}};
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function num(v){const n=Number(v);return isFinite(n)?n:0}
+function round2(n){return Math.round((n+Number.EPSILON)*100)/100}
+function ym(y,m){return y+'-'+String(m).padStart(2,'0')}
+function monthIndex(k){const p=k.split('-');return Number(p[0])*12+Number(p[1])-1}
+function keyFromIndex(i){return ym(Math.floor(i/12),i%12+1)}
+
+function calcCore(tabs,an,rbt12,receita){
+ const t=tabs[an];
+ let f=ATE.findIndex(a=>rbt12<=a);
+ const acima=f<0;
+ if(acima)f=5;
+ const aliq=t.aliq[f]/100, ded=t.ded[f];
+ let eff=rbt12>0?(rbt12*aliq-ded)/rbt12:aliq;
+ if(eff<0)eff=0;
+ const das=round2(receita*eff);
+ const taxes={};
+ let esp=false;
+ const e=ESP[an];
+ if(e&&f===4&&eff>e.limite){
+  esp=true;
+  const iss=receita*0.05, fed=das-iss;
+  Object.keys(e.rep).forEach(k=>{taxes[k]=fed*e.rep[k]/100});
+  taxes.ISS=iss;
+ }else{
+  t.taxes.forEach((k,i)=>{taxes[k]=das*t.rep[f][i]/100});
+ }
+ return {faixa:f,acima,aliq,ded,eff,das,taxes,esp};
+}
+
+function anexoDoMes(c,mes){
+ if(mes&&mes.anexo)return mes.anexo;
+ if(c.anexo==='III/V')return c.fatorR==='sim'?'III':'V';
+ return c.anexo;
+}
+
+function computeCompany(c,tabs){
+ const rec=k=>num(c.meses[k]&&c.meses[k].receita);
+ const start=c.inicio?monthIndex(c.inicio):null;
+ const out={};
+ (c.anos||[]).forEach(y=>{
+  for(let m=1;m<=12;m++){
+   const k=ym(y,m), idx=monthIndex(k), receita=rec(k), mes=c.meses[k]||{};
+   let rbt12=0;
+   for(let j=1;j<=12;j++)rbt12+=rec(keyFromIndex(idx-j));
+   let modo='real', n=null;
+   if(c.proporcional&&start!==null){
+    n=idx-start;
+    if(n===0){rbt12=receita*12;modo='mes1'}
+    else if(n>0&&n<12){let s=0;for(let j=1;j<=n;j++)s+=rec(keyFromIndex(idx-j));rbt12=s/n*12;modo='media'}
+   }
+   const an=anexoDoMes(c,mes);
+   const r=calcCore(tabs,an,rbt12,receita);
+   const lucroPres=receita*num(c.presuncao)/100;
+   out[k]=Object.assign({k,y,m,receita,anexo:an,padrao:!mes.anexo,rbt12,modo,n,lucroPres,limiteIsento:Math.max(0,lucroPres-r.das),pago:!!mes.pago,obs:mes.obs||''},r);
+  }
+ });
+ return out;
+}
+
+function summarize(R,y){
+ const s={receita:0,das:0,taxes:{},lucroPres:0,limiteIsento:0,meses:[]};
+ for(let m=1;m<=12;m++){
+  const r=R[ym(y,m)];
+  if(!r)continue;
+  s.meses.push(r);
+  s.receita+=r.receita;s.das+=r.das;s.lucroPres+=r.lucroPres;s.limiteIsento+=r.limiteIsento;
+  Object.keys(r.taxes).forEach(t=>{s.taxes[t]=(s.taxes[t]||0)+r.taxes[t]});
+ }
+ s.eff=s.receita>0?s.das/s.receita:0;
+ return s;
+}
+window.__engine={calcCore,computeCompany,summarize,DEFAULTS,ATE};
+
+const KEY='painel-das-simples-nacional-v1';
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const brl=n=>num(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dec=(n,d)=>num(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d)=>dec(x*100,d==null?2:d)+'%';
+const compact=n=>n>=1e6?dec(n/1e6,1)+' mi':n>=1e3?dec(n/1e3,0)+' mil':dec(n,0);
+function parseBR(s){
+ s=String(s==null?'':s).replace(/R\$|\s/g,'');
+ if(!s)return 0;
+ if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=parseFloat(s);
+ return isFinite(n)?n:0;
+}
+const fmtIn=n=>n?dec(n,2):'';
+const uid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const monthLabel=k=>{const p=k.split('-');return MES3[Number(p[1])-1]+'/'+p[0]};
+
+function novaEmpresa(o){
+ const hoje=new Date();
+ const c=Object.assign({id:uid(),nome:'Nova empresa',cnpj:'',cnae:'',desc:'',anexo:'I',fatorR:'nao',inicio:'',proporcional:true,presuncao:8,anos:[hoje.getFullYear()],ano:hoje.getFullYear(),meses:{}},o||{});
+ c.anos=Array.from(new Set(c.anos)).sort();
+ if(c.anos.indexOf(c.ano)<0)c.ano=c.anos[c.anos.length-1];
+ return c;
+}
+function seed(){
+ const meses={};
+ const a=[28000,31000,26500,34000,29000,36000,33500,38000,35000,40000,52000,61000];
+ const b=[34000,36500,33000,41000,39500,44000,47000,45500,48000,51000,58000,0];
+ a.forEach((v,i)=>{meses[ym(2025,i+1)]={receita:v}});
+ b.forEach((v,i)=>{if(v)meses[ym(2026,i+1)]={receita:v}});
+ const c=novaEmpresa({id:'demo',nome:'Empresa Exemplo Ltda (demonstração)',cnpj:'00.000.000/0001-00',cnae:'47.89-0-99',desc:'Comércio varejista (dados fictícios para você testar o painel)',anexo:'I',inicio:'2025-01',presuncao:8,anos:[2025,2026],ano:2026,meses});
+ return {v:1,ativa:c.id,empresas:[c],tabelas:null,didatico:true};
+}
+function normalize(o){
+ const s={v:1,ativa:o.ativa,empresas:[],tabelas:o.tabelas||null,didatico:o.didatico!==false};
+ (o.empresas||[]).forEach(e=>{
+  const c=novaEmpresa(e);
+  c.meses=e.meses||{};
+  s.empresas.push(c);
+ });
+ if(!s.empresas.some(e=>e.id===s.ativa))s.ativa=s.empresas.length?s.empresas[0].id:null;
+ return s;
+}
+let storageOK=true;
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.empresas))return normalize(o)}
+ }catch(e){storageOK=false}
+ return seed();
+}
+let S=load();
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(S));
+  const d=new Date();
+  $('#saved').textContent='Salvo '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ }catch(e){
+  storageOK=false;
+  $('#saved').textContent='Não foi possível salvar neste navegador — use Backup';
+ }
+}
+const tabelas=()=>S.tabelas||DEFAULTS;
+const emp=()=>S.empresas.find(e=>e.id===S.ativa)||null;
+let CUR={}, selMes=null, aba='resumo', anexoView='I';
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+function openModal(title,html,buttons){
+ const m=$('#modal');
+ m.innerHTML='<div class="ov"><div class="dlg" role="dialog" aria-modal="true"><h3>'+title+'</h3><div class="body">'+html+'</div><div class="foot"></div></div></div>';
+ const foot=$('.foot',m);
+ buttons.forEach(b=>{
+  const el=document.createElement('button');
+  el.className='btn '+(b.cls||'');
+  el.textContent=b.label;
+  el.onclick=()=>{const r=b.onClick?b.onClick():true;if(r!==false)closeModal()};
+  foot.appendChild(el);
+ });
+ const first=$('input,select',m);if(first)first.focus();
+}
+function closeModal(){$('#modal').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+function anexoOptions(sel,withDefault,padraoTxt){
+ let h=withDefault?'<option value="">'+esc(padraoTxt)+'</option>':'';
+ ['I','II','III','IV','V'].forEach(a=>{h+='<option value="'+a+'"'+(sel===a?' selected':'')+'>Anexo '+a+'</option>'});
+ return h;
+}
+function anexoLabel(c){
+ if(c.anexo==='III/V')return 'Anexos III/V (Fator R: '+(c.fatorR==='sim'?'sim → III':'não → V')+')';
+ return DEFAULTS[c.anexo].nome;
+}
+
+function formEmpresa(c){
+ const novo=!c;
+ c=c||novaEmpresa({});
+ const h='<div class="f">'
+ +'<label class="full">Nome da empresa<input id="f_nome" value="'+esc(novo?'':c.nome)+'" placeholder="Razão social ou nome fantasia"></label>'
+ +'<label>CNPJ (opcional)<input id="f_cnpj" value="'+esc(c.cnpj)+'" placeholder="00.000.000/0001-00"></label>'
+ +'<label>CNAE principal (opcional)<input id="f_cnae" value="'+esc(c.cnae)+'" placeholder="00.00-0-00"></label>'
+ +'<label class="full">Atividade / observações<input id="f_desc" value="'+esc(c.desc)+'" placeholder="Ex.: Venda de mercadorias industrializadas"></label>'
+ +'<label>Anexo do Simples Nacional<select id="f_anexo">'
+ +'<option value="I">Anexo I — Comércio</option><option value="II">Anexo II — Indústria</option><option value="III">Anexo III — Serviços</option><option value="IV">Anexo IV — Serviços (§5º-C)</option><option value="V">Anexo V — Serviços intelectuais</option><option value="III/V">Anexos III ou V (depende do Fator R)</option></select></label>'
+ +'<label id="l_fr">Fator R (folha ÷ receita, 12 meses) é ≥ 28%?<select id="f_fr"><option value="nao">Não → Anexo V</option><option value="sim">Sim → Anexo III</option></select></label>'
+ +'<label>Início das atividades<input type="month" id="f_ini" value="'+esc(c.inicio)+'"></label>'
+ +'<label>% de presunção de lucro (distribuição isenta)<input id="f_pres" value="'+esc(String(c.presuncao).replace('.',','))+'"></label>'
+ +'<label class="chk full"><input type="checkbox" id="f_prop"'+(c.proporcional?' checked':'')+'>Usar RBT12 proporcional nos 12 primeiros meses de atividade (regra do Simples para empresas novas)</label>'
+ +(novo?'<label>Primeiro ano a lançar<input type="number" id="f_ano" min="2000" max="2100" value="'+c.ano+'"></label>':'')
+ +'</div><div class="err" id="frmErr"></div>';
+ openModal(novo?'Nova empresa':'Editar dados da empresa',h,[
+  {label:'Cancelar'},
+  {label:novo?'Criar empresa':'Salvar',cls:'or',onClick:()=>{
+   const nome=$('#f_nome').value.trim();
+   if(!nome){$('#frmErr').textContent='Informe o nome da empresa.';return false}
+   const pres=parseBR($('#f_pres').value);
+   const dados={nome,cnpj:$('#f_cnpj').value.trim(),cnae:$('#f_cnae').value.trim(),desc:$('#f_desc').value.trim(),anexo:$('#f_anexo').value,fatorR:$('#f_fr').value,inicio:$('#f_ini').value,proporcional:$('#f_prop').checked,presuncao:pres};
+   if(novo){
+    const ano=parseInt($('#f_ano').value,10);
+    if(!(ano>=2000&&ano<=2100)){$('#frmErr').textContent='Informe um ano válido.';return false}
+    const ini=dados.inicio?parseInt(dados.inicio.slice(0,4),10):ano;
+    const anos=[];for(let y=Math.min(ini,ano);y<=ano;y++)anos.push(y);
+    const n=novaEmpresa(Object.assign(dados,{anos,ano}));
+    S.empresas.push(n);S.ativa=n.id;selMes=null;
+    toast('Empresa criada');
+   }else{
+    Object.assign(c,dados);
+    toast('Dados atualizados');
+   }
+   renderAll();
+  }}
+ ]);
+ $('#f_anexo').value=c.anexo;$('#f_fr').value=c.fatorR;
+ const showFr=()=>{$('#l_fr').style.display=$('#f_anexo').value==='III/V'?'':'none'};
+ showFr();
+ $('#f_anexo').addEventListener('change',()=>{
+  showFr();
+  if(novo)$('#f_pres').value=['I','II'].indexOf($('#f_anexo').value)>=0?'8':'32';
+ });
+}
+
+function empresaAtualCompute(){const C=emp();CUR=C?computeCompany(C,tabelas()):{}}
+
+function renderHeader(){
+ const sel=$('#selEmp');
+ sel.innerHTML=S.empresas.map(e=>'<option value="'+e.id+'"'+(e.id===S.ativa?' selected':'')+'>'+esc(e.nome)+'</option>').join('')||'<option>— nenhuma empresa —</option>';
+ const has=S.empresas.length>0;
+ ['btnPrev','btnNext','btnEdit','btnDel','btnExp'].forEach(id=>{$('#'+id).disabled=!has});
+ $('#chkDid').checked=S.didatico;
+ document.body.classList.toggle('did',S.didatico);
+}
+
+function renderAll(){
+ renderHeader();
+ const app=$('#app');
+ const C=emp();
+ if(!C){
+  app.innerHTML='<div class="empty"><h2>Nenhuma empresa cadastrada</h2><p>Cadastre a primeira empresa para começar a apurar o DAS.</p><button class="btn or" id="btnNova2">+ Nova empresa</button></div>';
+  $('#btnNova2').onclick=()=>formEmpresa(null);
+  save();return;
+ }
+ if(C.anos.indexOf(C.ano)<0)C.ano=C.anos[C.anos.length-1];
+ app.innerHTML=
+  '<div class="empinfo"><h1>'+esc(C.nome)+'</h1>'
+  +(C.cnpj?'<span class="chip">CNPJ <b>'+esc(C.cnpj)+'</b></span>':'')
+  +(C.cnae?'<span class="chip">CNAE <b>'+esc(C.cnae)+'</b></span>':'')
+  +'<span class="chip"><b>'+esc(anexoLabel(C))+'</b></span>'
+  +(C.inicio?'<span class="chip">Início <b>'+monthLabel(C.inicio)+'</b></span>':'')
+  +(C.desc?'<span class="chip">'+esc(C.desc)+'</span>':'')
+  +'</div>'
+  +'<div class="anobar" id="anobar"></div>'
+  +'<div class="tabs" id="tabs"></div>'
+  +'<section id="p_resumo"></section><section id="p_mensal"></section><section id="p_impostos"></section><section id="p_anexos"></section><section id="p_guia"></section>';
+ renderAnoBar();
+ renderTabs();
+ pickSelMes();
+ renderMensalRows();
+ renderAnexos();
+ renderGuia();
+ refresh();
+ showAba();
+}
+
+function renderAnoBar(){
+ const C=emp();
+ $('#anobar').innerHTML='<span class="pcol">Ano:</span>'+C.anos.map(y=>'<button class="pill'+(y===C.ano?' on':'')+'" data-y="'+y+'">'+y+'</button>').join('')+'<button class="btn sm" id="btnAno">+ Adicionar ano</button>';
+}
+function renderTabs(){
+ const t=[['resumo','Resumo'],['mensal','Apuração mensal'],['impostos','Impostos e lucros'],['anexos','Tabelas dos Anexos'],['guia','Como funciona']];
+ $('#tabs').innerHTML=t.map(x=>'<button class="tab'+(aba===x[0]?' on':'')+'" data-a="'+x[0]+'">'+x[1]+'</button>').join('');
+}
+function showAba(){
+ ['resumo','mensal','impostos','anexos','guia'].forEach(a=>{const el=$('#p_'+a);if(el)el.hidden=(a!==aba)});
+ $$('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.a===aba));
+}
+function pickSelMes(){
+ const C=emp();let last=null;
+ for(let m=1;m<=12;m++){const k=ym(C.ano,m);if(num(C.meses[k]&&C.meses[k].receita)>0)last=k}
+ selMes=last||ym(C.ano,1);
+}
+
+function renderMensalRows(){
+ const C=emp();
+ const rows=MESES.map((nm,i)=>{
+  const k=ym(C.ano,i+1);
+  return '<tr data-k="'+k+'"><td class="mes">'+nm+'<button class="mini" data-act="passo" title="Ver o cálculo passo a passo">?</button><span class="badge" data-c="badge"></span></td>'
+   +'<td><input class="in" data-f="receita" inputmode="decimal" placeholder="0,00" aria-label="Receita de '+nm+'"></td>'
+   +'<td><select data-f="anexo" aria-label="Anexo de '+nm+'"></select></td>'
+   +'<td data-c="rbt12"></td><td data-c="faixa"></td><td data-c="aliq"></td><td data-c="ded"></td><td data-c="eff"></td>'
+   +'<td class="strong" data-c="das"></td>'
+   +'<td><input type="checkbox" data-f="pago" title="Marque quando o DAS for pago" aria-label="DAS pago"></td>'
+   +'<td><input class="in obs" data-f="obs" placeholder="Observação" aria-label="Observação"></td></tr>';
+ }).join('');
+ $('#p_mensal').innerHTML=
+  '<div class="card"><h2>Apuração mensal — '+C.ano+'</h2>'
+  +'<div class="dica">Digite a <b>receita bruta</b> de cada mês na coluna azul e pressione <b>Enter</b> para ir ao próximo mês. Todo o resto (RBT12, faixa, alíquota e DAS) é calculado sozinho e salvo nesta empresa. Clique em <b>?</b> para ver o cálculo explicado.</div>'
+  +'<div class="tw"><table id="tblMensal"><thead><tr><th>Mês</th><th>Receita bruta do mês</th><th>Anexo</th><th title="Receita bruta acumulada nos 12 meses anteriores">RBT12</th><th>Faixa</th><th>Alíq. nominal</th><th>Parcela a deduzir</th><th>Alíq. efetiva</th><th>DAS a pagar</th><th>Pago</th><th class="l">Observação</th></tr></thead><tbody>'+rows+'</tbody>'
+  +'<tfoot><tr><td>Total '+C.ano+'</td><td id="t_rec"></td><td></td><td></td><td></td><td></td><td></td><td id="t_eff"></td><td id="t_das"></td><td></td><td></td></tr></tfoot></table></div>'
+  +'<div id="passo"></div></div>';
+ $$('#tblMensal tbody tr').forEach(tr=>{
+  const k=tr.dataset.k, mes=C.meses[k]||{};
+  const sel=$('select',tr);
+  sel.innerHTML=anexoOptions(mes.anexo||'',true,'Padrão ('+(C.anexo==='III/V'?'III/V':C.anexo)+')');
+  sel.value=mes.anexo||'';
+  $('[data-f=receita]',tr).value=fmtIn(num(mes.receita));
+  $('[data-f=pago]',tr).checked=!!mes.pago;
+  $('[data-f=obs]',tr).value=mes.obs||'';
+ });
+}
+
+function updateMensal(){
+ const C=emp();if(!C)return;
+ const tot={rec:0,das:0};
+ $$('#tblMensal tbody tr').forEach(tr=>{
+  const r=CUR[tr.dataset.k];if(!r)return;
+  tot.rec+=r.receita;tot.das+=r.das;
+  const set=(c,v)=>{const el=$('[data-c='+c+']',tr);if(el)el.textContent=v};
+  set('rbt12',brl(r.rbt12));
+  set('faixa',(r.acima?'>':'')+(r.faixa+1)+'ª');
+  set('aliq',dec(r.aliq*100,2)+'%');
+  set('ded',brl(r.ded));
+  set('eff',pct(r.eff,4));
+  set('das',brl(r.das));
+  const b=$('[data-c=badge]',tr);
+  b.textContent=r.receita===0?'sem movimento':(r.modo==='real'?'':'RBT12 proporcional');
+  b.className='badge'+(r.modo!=='real'&&r.receita>0?' o':'');
+  tr.classList.toggle('sel',tr.dataset.k===selMes);
+ });
+ $('#t_rec').textContent=brl(tot.rec);
+ $('#t_das').textContent=brl(tot.das);
+ $('#t_eff').textContent=tot.rec>0?pct(tot.das/tot.rec,4):'—';
+}
+
+function renderPasso(){
+ const C=emp();const box=$('#passo');if(!box||!C)return;
+ const r=CUR[selMes];
+ if(!r){box.innerHTML='';return}
+ const nm=MESES[r.m-1]+'/'+r.y;
+ const t=tabelas()[r.anexo];
+ const idx=monthIndex(r.k);
+ const de=keyFromIndex(idx-12),ate=keyFromIndex(idx-1);
+ const lim=f=>f===0?'até '+brl(ATE[0]):'de '+brl(ATE[f-1]+0.01)+' a '+brl(ATE[f]);
+ let s1;
+ if(r.modo==='mes1')s1='Este é o <b>primeiro mês de atividade</b>: a RBT12 proporcional é a receita do próprio mês × 12 = '+brl(r.receita)+' × 12 = <b>'+brl(r.rbt12)+'</b>.';
+ else if(r.modo==='media')s1='A empresa tem só <b>'+r.n+' mês(es)</b> de atividade antes deste. A RBT12 proporcional é a média da receita dos meses anteriores × 12 = <b>'+brl(r.rbt12)+'</b>.';
+ else s1='RBT12 = soma da receita bruta dos 12 meses anteriores (<b>'+monthLabel(de)+' a '+monthLabel(ate)+'</b>) = <b>'+brl(r.rbt12)+'</b>.';
+ let h='<h3>Passo a passo — '+nm+'</h3><ol class="steps">'
+ +'<li><b>Receita do mês:</b> '+brl(r.receita)+' tributada pelo <b>'+esc(t.nome)+'</b>'+(r.padrao?'':' (Anexo escolhido manualmente neste mês)')+'.</li>'
+ +'<li><b>RBT12.</b> '+s1+'</li>'
+ +'<li><b>Faixa:</b> '+(r.acima?'a RBT12 passou de R$ 4,8 milhões (limite do Simples) — aplicada a 6ª faixa só para referência.':'a RBT12 está '+lim(r.faixa)+' → <b>'+(r.faixa+1)+'ª faixa</b>: alíquota nominal <b>'+dec(r.aliq*100,2)+'%</b> e parcela a deduzir <b>'+brl(r.ded)+'</b>.')+'</li>'
+ +'<li><b>Alíquota efetiva</b> = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12<br><span class="eq">('+brl(r.rbt12)+' × '+dec(r.aliq*100,2)+'% − '+brl(r.ded)+') ÷ '+brl(r.rbt12)+' = '+pct(r.eff,4)+'</span></li>'
+ +'<li class="final"><b>DAS do mês</b> = receita × alíquota efetiva<br><span class="eq">'+brl(r.receita)+' × '+pct(r.eff,4)+' = '+brl(r.das)+'</span></li></ol>';
+ const ks=Object.keys(r.taxes);
+ h+='<h3>Como o DAS se divide entre os tributos</h3><div class="tw"><table><thead><tr>'+ks.map(k=>'<th>'+k+'</th>').join('')+'<th>Total</th></tr></thead><tbody><tr>'+ks.map(k=>'<td>'+brl(r.taxes[k])+'</td>').join('')+'<td><b>'+brl(r.das)+'</b></td></tr></tbody></table></div>';
+ if(r.esp)h+='<div class="alert i">Regra especial aplicada: nesta faixa o ISS fica limitado a 5% da receita e a diferença é redistribuída entre os tributos federais.</div>';
+ if(!r.esp&&r.faixa===5)h+='<div class="alert w">6ª faixa: ICMS/ISS não entram no DAS (recolhidos fora do Simples quando a RBT12 passa do sublimite de R$ 3,6 milhões).</div>';
+ box.innerHTML=h;
+}
+
+function renderResumo(){
+ const C=emp();const el=$('#p_resumo');if(!el||!C)return;
+ const s=summarize(CUR,C.ano);
+ let ref=null;
+ s.meses.forEach(r=>{if(r.receita>0)ref=r});
+ if(!ref)ref=s.meses[0];
+ const startY=C.inicio?parseInt(C.inicio.slice(0,4),10):null;
+ let limite=LIM_ANUAL, limTxt='R$ 4,8 milhões';
+ if(startY===C.ano){const nm=13-parseInt(C.inicio.slice(5,7),10);limite=400000*nm;limTxt=brl(limite)+' (proporcional a '+nm+' mês(es) de atividade)'}
+ const uso=limite>0?s.receita/limite:0;
+ const alerts=[];
+ s.meses.forEach(r=>{
+  if(r.acima&&r.receita>0)alerts.push(['e',MES3[r.m-1]+'/'+r.y+': RBT12 de '+brl(r.rbt12)+' acima de R$ 4,8 milhões — risco de exclusão do Simples Nacional.']);
+  else if(r.rbt12>SUBLIMITE&&r.receita>0)alerts.push(['w',MES3[r.m-1]+'/'+r.y+': RBT12 acima do sublimite de R$ 3,6 milhões — ICMS/ISS passam a ser recolhidos fora do DAS.']);
+ });
+ if(s.receita>limite)alerts.push(['e','Receita do ano ('+brl(s.receita)+') acima do limite de '+limTxt+'.']);
+ else if(uso>0.8)alerts.push(['w','Você já usou '+dec(uso*100,0)+'% do limite anual de receita ('+limTxt+').']);
+ if(C.anexo==='III/V')alerts.push(['i','Fator R definido como "'+(C.fatorR==='sim'?'sim (≥ 28%) → Anexo III':'não (< 28%) → Anexo V')+'". Reavalie todo mês: folha dos últimos 12 meses ÷ RBT12. Altere em "Editar dados".']);
+ if(!alerts.length)alerts.push(['i','Nenhum alerta para '+C.ano+'. Tudo dentro dos limites.']);
+ let prox='';
+ if(ref&&!ref.acima){
+  if(ref.faixa<5){const falta=ATE[ref.faixa]-ref.rbt12;prox='Faltam '+brl(falta)+' de RBT12 para a '+(ref.faixa+2)+'ª faixa.'}
+  else prox='Você está na última faixa.';
+ }
+ const faixasHtml='<div class="faixas">'+ATE.map((a,i)=>'<div class="'+(ref&&i===ref.faixa?'on':(ref&&i<ref.faixa?'pass':''))+'">'+(i+1)+'ª<br>'+(i===0?'até ':'até ')+compact(a)+'</div>').join('')+'</div>';
+ const mx=Math.max.apply(null,s.meses.map(r=>r.receita).concat([1]));
+ const W=760,H=240,pl=50,pr=46,pt=16,pb=30,bw=(W-pl-pr)/12,ch=H-pt-pb;
+ const effMax=Math.max.apply(null,s.meses.filter(r=>r.receita>0).map(r=>r.eff).concat([0.01]))*1.25;
+ let bars='',pts=[],dots='';
+ s.meses.forEach((r,i)=>{
+  const x=pl+i*bw, h=r.receita/mx*ch;
+  bars+='<rect x="'+(x+bw*0.16)+'" y="'+(pt+ch-h)+'" width="'+(bw*0.68)+'" height="'+h+'" rx="3" fill="#1d4a7a"><title>'+MESES[i]+': receita '+brl(r.receita)+' | DAS '+brl(r.das)+'</title></rect>'
+   +'<text x="'+(x+bw/2)+'" y="'+(H-10)+'" font-size="11" text-anchor="middle" fill="#667085">'+MES3[i]+'</text>';
+  if(r.receita>0){const px=x+bw/2,py=pt+ch-(r.eff/effMax*ch);pts.push(px+','+py);dots+='<circle cx="'+px+'" cy="'+py+'" r="4" fill="#d64000"><title>'+MESES[i]+': alíquota efetiva '+pct(r.eff,4)+'</title></circle>'}
+ });
+ const chart='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Receita mensal e alíquota efetiva">'
+  +'<line x1="'+pl+'" y1="'+(pt+ch)+'" x2="'+(W-pr)+'" y2="'+(pt+ch)+'" stroke="#c9d3e3"/>'
+  +'<text x="'+(pl-6)+'" y="'+(pt+9)+'" font-size="11" text-anchor="end" fill="#1d4a7a">'+compact(mx)+'</text><text x="'+(pl-6)+'" y="'+(pt+ch)+'" font-size="11" text-anchor="end" fill="#1d4a7a">0</text>'
+  +'<text x="'+(W-pr+6)+'" y="'+(pt+9)+'" font-size="11" fill="#d64000">'+dec(effMax*100,1)+'%</text><text x="'+(W-pr+6)+'" y="'+(pt+ch)+'" font-size="11" fill="#d64000">0%</text>'
+  +bars+(pts.length>1?'<polyline fill="none" stroke="#d64000" stroke-width="2" points="'+pts.join(' ')+'"/>':'')+dots+'</svg>'
+  +'<div class="legend"><span><i style="background:#1d4a7a"></i>Receita do mês (eixo esquerdo)</span><span><i style="background:#d64000"></i>Alíquota efetiva (eixo direito)</span></div>';
+ const tk=TAXES.filter(k=>(s.taxes[k]||0)>0.004);
+ const stack='<div class="stack">'+tk.map(k=>'<div style="width:'+(s.das>0?s.taxes[k]/s.das*100:0)+'%;background:'+TAX_COLORS[k]+'" title="'+k+'"></div>').join('')+'</div>'
+  +'<div class="tw"><table><thead><tr><th>Tributo</th><th>Valor no ano</th><th>% do DAS</th></tr></thead><tbody>'
+  +tk.map(k=>'<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+TAX_COLORS[k]+';margin-right:6px"></i>'+k+'</td><td>'+brl(s.taxes[k])+'</td><td>'+(s.das>0?dec(s.taxes[k]/s.das*100,2)+'%':'—')+'</td></tr>').join('')
+  +(tk.length?'':'<tr><td colspan="3" class="pcol">Sem DAS no ano.</td></tr>')+'</tbody></table></div>';
+ el.innerHTML=
+  '<div class="grid g5">'
+  +'<div class="kpi"><div class="l">Receita bruta em '+C.ano+'</div><div class="v">'+brl(s.receita)+'</div><div class="s">soma dos 12 meses lançados</div></div>'
+  +'<div class="kpi or"><div class="l">DAS total em '+C.ano+'</div><div class="v">'+brl(s.das)+'</div><div class="s">'+s.meses.filter(r=>r.pago).length+' mês(es) marcado(s) como pago(s)</div></div>'
+  +'<div class="kpi"><div class="l">Alíquota efetiva média</div><div class="v">'+pct(s.eff,2)+'</div><div class="s">DAS ÷ receita do ano</div></div>'
+  +'<div class="kpi"><div class="l">RBT12 atual</div><div class="v">'+brl(ref?ref.rbt12:0)+'</div><div class="s">referência: '+(ref?MES3[ref.m-1]+'/'+ref.y:'—')+' · '+(ref?(ref.acima?'acima do limite':(ref.faixa+1)+'ª faixa'):'')+'</div></div>'
+  +'<div class="kpi"><div class="l">Limite anual utilizado</div><div class="v">'+dec(uso*100,1)+'%</div><div class="bar"><i class="'+(uso>1?'e':uso>0.8?'w':'')+'" style="width:'+Math.min(100,uso*100)+'%"></i></div><div class="s">de '+limTxt+'</div></div>'
+  +'</div>'
+  +'<div class="card" style="margin-top:16px"><h2>Alertas</h2>'+alerts.map(a=>'<div class="alert '+a[0]+'">'+esc(a[1])+'</div>').join('')+'</div>'
+  +'<div class="grid g2"><div class="card"><h2>Receita e alíquota efetiva mês a mês</h2><div class="dica">As barras mostram quanto você faturou. A linha laranja mostra a alíquota efetiva: ela sobe quando a RBT12 cresce e muda de faixa.</div>'+chart+'</div>'
+  +'<div class="card"><h2>Onde você está na tabela</h2><div class="dica">Cada faixa tem uma alíquota. Quanto maior a receita dos últimos 12 meses (RBT12), mais à direita você fica.</div>'+faixasHtml+'<div class="pcol">'+esc(prox)+'</div>'
+  +'<h2 style="margin-top:18px">Para onde vai o DAS de '+C.ano+'</h2>'+stack+'</div></div>';
+}
+
+function renderImpostos(){
+ const C=emp();const el=$('#p_impostos');if(!el||!C)return;
+ const s=summarize(CUR,C.ano);
+ const tk=TAXES.filter(k=>(s.taxes[k]||0)>0.004);
+ const rows=s.meses.map(r=>'<tr><td>'+MESES[r.m-1]+'</td><td>'+brl(r.receita)+'</td><td><b>'+brl(r.das)+'</b></td>'+tk.map(k=>'<td>'+brl(r.taxes[k]||0)+'</td>').join('')+'<td>'+brl(r.lucroPres)+'</td><td>'+brl(r.limiteIsento)+'</td></tr>').join('');
+ el.innerHTML='<div class="card"><h2>Repartição do DAS por tributo — '+C.ano+'</h2>'
+  +'<div class="dica">O DAS é um boleto único, mas dentro dele estão vários tributos. A repartição segue a tabela do Anexo e da faixa de cada mês (aba <b>Tabelas dos Anexos</b>). Útil para a contabilidade e para conciliar impostos.</div>'
+  +'<div class="tw"><table><thead><tr><th>Mês</th><th>Receita</th><th>DAS</th>'+tk.map(k=>'<th>'+k+'</th>').join('')+'<th title="Receita × percentual de presunção">Lucro presumido ('+dec(C.presuncao,0)+'%)</th><th title="Lucro presumido − DAS do mês: pode ser distribuído sem imposto, mesmo sem contabilidade completa">Limite de lucro isento</th></tr></thead><tbody>'+rows+'</tbody>'
+  +'<tfoot><tr><td>Total</td><td>'+brl(s.receita)+'</td><td>'+brl(s.das)+'</td>'+tk.map(k=>'<td>'+brl(s.taxes[k])+'</td>').join('')+'<td>'+brl(s.lucroPres)+'</td><td>'+brl(s.limiteIsento)+'</td></tr></tfoot></table></div>'
+  +'<div class="dica"><b>Lucro presumido e distribuição isenta:</b> sem escrituração contábil completa, os sócios podem retirar sem imposto até o lucro presumido (receita × '+dec(C.presuncao,0)+'%) menos o DAS do período. O percentual (8% comércio/indústria, 32% serviços em geral) pode ser alterado em "Editar dados". Com contabilidade completa, o limite é o lucro contábil apurado.</div></div>';
+}
+
+function renderAnexos(){
+ const el=$('#p_anexos');if(!el)return;
+ const tabs=tabelas();
+ const ab=['I','II','III','IV','V'].map(a=>'<button class="pill'+(a===anexoView?' on':'')+'" data-an="'+a+'">Anexo '+a+'</button>').join('');
+ const t=tabs[anexoView];
+ const head='<th>Faixa</th><th>RBT12 (R$)</th><th>Alíquota nominal %</th><th>Parcela a deduzir (R$)</th>'+t.taxes.map(k=>'<th>'+k+' %</th>').join('')+'<th>Soma</th>';
+ const rows=t.aliq.map((a,i)=>{
+  const sum=t.rep[i].reduce((x,y)=>x+y,0);
+  return '<tr data-i="'+i+'"><td>'+(i+1)+'ª</td><td>'+(i===0?'até '+brl(ATE[0]):brl(ATE[i-1]+0.01)+' a '+brl(ATE[i]))+'</td>'
+   +'<td><input class="in" data-k="aliq" value="'+dec(a,2)+'"></td><td><input class="in" data-k="ded" value="'+dec(t.ded[i],2)+'"></td>'
+   +t.rep[i].map((p,j)=>'<td><input class="in" data-k="rep" data-j="'+j+'" value="'+dec(p,2)+'"></td>').join('')
+   +'<td data-sum>'+(Math.abs(sum-100)<0.015||(sum===0)?'<span class="okc">'+dec(sum,2)+'%</span>':'<span class="erc">'+dec(sum,2)+'%</span>')+'</td></tr>';
+ }).join('');
+ el.innerHTML='<div class="card"><h2>Tabelas dos Anexos do Simples Nacional</h2>'
+  +'<div class="dica">Estas são as tabelas da Lei Complementar 123/2006 (Anexos I a V, redação da LC 155/2016, vigentes desde 01/01/2018) usadas no cálculo. Só altere se a lei mudar — a alteração vale para <b>todas</b> as empresas. A soma da repartição de cada faixa deve fechar 100%.</div>'
+  +(S.tabelas?'<div class="alert w">As tabelas foram modificadas em relação ao padrão da lei. <button class="btn sm" id="btnResetTab">Restaurar padrão da lei</button></div>':'')
+  +'<div class="anobar">'+ab+'</div><h3>'+esc(t.nome)+'</h3>'
+  +'<div class="tw"><table id="tblAnexo" data-an="'+anexoView+'"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +(anexoView==='IV'?'<div class="alert i">No Anexo IV a CPP (INSS patronal) não está no DAS: é recolhida à parte, conforme a legislação previdenciária.</div>':'')
+  +(ESP[anexoView]?'<div class="alert i">Regra do ISS: na 5ª faixa, quando a alíquota efetiva passa de '+dec(ESP[anexoView].limite*100,5)+'%, o ISS fica fixo em 5% da receita e o restante é dividido entre os tributos federais (aplicada automaticamente pelo painel).</div>':'')
+  +'<div class="pcol" style="margin-top:8px">Fonte: <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm" target="_blank" rel="noopener">LC 123/2006 — Planalto</a>.</div></div>';
+}
+
+function renderGuia(){
+ const el=$('#p_guia');if(!el)return;
+ el.innerHTML='<div class="grid g2"><div class="card"><h2>Como o DAS é calculado</h2><ol class="steps">'
+  +'<li><b>Receita bruta do mês</b> — o que a empresa faturou, sem vendas canceladas e descontos incondicionais.</li>'
+  +'<li><b>RBT12</b> — soma da receita bruta dos 12 meses <i>anteriores</i> ao mês apurado. Define a faixa.</li>'
+  +'<li><b>Faixa, alíquota nominal e parcela a deduzir</b> — vêm da tabela do Anexo (I a V).</li>'
+  +'<li><b>Alíquota efetiva</b> = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12.</li>'
+  +'<li class="final"><b>DAS</b> = receita do mês × alíquota efetiva. A repartição por tributo vem da tabela de partilha da faixa.</li></ol>'
+  +'<dl class="gl"><dt>Anexos</dt><dd>I comércio · II indústria · III serviços em geral · IV construção, vigilância, limpeza e advocacia (§5º-C) · V serviços intelectuais (§5º-I).</dd>'
+  +'<dt>Fator R</dt><dd>Para certos serviços: se a folha de salários dos últimos 12 meses ÷ RBT12 for ≥ 28%, a empresa usa o Anexo III (mais barato); abaixo disso, o Anexo V. Configure em "Editar dados".</dd>'
+  +'<dt>Início de atividade</dt><dd>Enquanto a empresa não tem 12 meses de histórico, a RBT12 é proporcional: no 1º mês, receita × 12; nos seguintes, média dos meses anteriores × 12 (Resolução CGSN 140/2018).</dd>'
+  +'<dt>Limites</dt><dd>Receita anual até R$ 4,8 milhões. Acima de R$ 3,6 milhões (sublimite) ICMS e ISS saem do DAS. Passando de R$ 4,8 milhões há exclusão do Simples.</dd>'
+  +'<dt>Anexo por mês</dt><dd>Na aba de apuração é possível trocar o Anexo de um mês específico (atividades mistas).</dd>'
+  +'<dt>Reforma tributária</dt><dd>As regras de PIS/Cofins/ICMS/ISS podem mudar a partir de 2027. Confira a legislação vigente e ajuste as tabelas na aba "Tabelas dos Anexos" se necessário.</dd></dl></div>'
+  +'<div class="card"><h2>Simulador rápido</h2><div class="dica">Teste um cenário sem mexer nos dados das empresas.</div>'
+  +'<div class="f"><label>Anexo<select id="s_an">'+anexoOptions('I',false)+'</select></label><label>RBT12 (R$)<input id="s_rbt" value="360.000,00"></label><label class="full">Receita do mês (R$)<input id="s_rec" value="30.000,00"></label></div>'
+  +'<div id="s_out" style="margin-top:12px"></div></div></div>';
+ simular();
+}
+function simular(){
+ const out=$('#s_out');if(!out)return;
+ const an=$('#s_an').value,rbt=parseBR($('#s_rbt').value),rec=parseBR($('#s_rec').value);
+ const r=calcCore(tabelas(),an,rbt,rec);
+ const ks=Object.keys(r.taxes);
+ out.innerHTML='<ol class="steps"><li>Faixa: <b>'+(r.faixa+1)+'ª</b> — alíquota nominal '+dec(r.aliq*100,2)+'% e parcela a deduzir '+brl(r.ded)+'</li>'
+  +'<li>Alíquota efetiva: <span class="eq">'+pct(r.eff,4)+'</span></li>'
+  +'<li class="final">DAS do mês: <b>'+brl(r.das)+'</b></li></ol>'
+  +'<div class="tw"><table><thead><tr>'+ks.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody><tr>'+ks.map(k=>'<td>'+brl(r.taxes[k])+'</td>').join('')+'</tr></tbody></table></div>'
+  +(r.acima?'<div class="alert e">RBT12 acima de R$ 4,8 milhões: fora do Simples Nacional.</div>':'');
+}
+
+function refresh(){
+ const C=emp();if(!C)return;
+ empresaAtualCompute();
+ updateMensal();
+ renderResumo();
+ renderImpostos();
+ renderPasso();
+ save();
+}
+
+function setMes(k,f,v){
+ const C=emp();
+ const m=C.meses[k]||(C.meses[k]={});
+ m[f]=v;
+}
+
+function exportar(){
+ const data=JSON.stringify({app:'painel-das-simples-nacional',v:1,exportadoEm:new Date().toISOString(),empresas:S.empresas,tabelas:S.tabelas},null,1);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+ a.download='painel-das-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ toast('Backup baixado');
+}
+function exportarCsv(){
+ const C=emp();const s=summarize(CUR,C.ano);
+ const tk=TAXES.filter(k=>(s.taxes[k]||0)>0.004);
+ const f=n=>dec(n,2);
+ let csv='Mes;Receita;Anexo;RBT12;Faixa;Aliquota nominal;Parcela a deduzir;Aliquota efetiva;DAS;'+tk.join(';')+';Pago;Observacao\n';
+ s.meses.forEach(r=>{csv+=[MESES[r.m-1]+'/'+r.y,f(r.receita),r.anexo,f(r.rbt12),r.faixa+1,dec(r.aliq*100,2),f(r.ded),dec(r.eff*100,4),f(r.das)].concat(tk.map(k=>f(r.taxes[k]||0)),[r.pago?'Sim':'Nao',String(r.obs).replace(/;/g,',')]).join(';')+'\n'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+ a.download='DAS-'+C.nome.replace(/[^\w]+/g,'_')+'-'+C.ano+'.csv';
+ document.body.appendChild(a);a.click();a.remove();
+}
+function importar(file){
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const o=JSON.parse(rd.result);
+   const lista=Array.isArray(o.empresas)?o.empresas:(o.nome&&o.meses?[o]:null);
+   if(!lista||!lista.length)throw new Error('formato');
+   openModal('Importar backup','<p>O arquivo contém <b>'+lista.length+' empresa(s)</b>: '+esc(lista.map(e=>e.nome).join(', '))+'.</p><p>Empresas com o mesmo identificador serão <b>substituídas</b>; as demais serão adicionadas. Recomenda-se baixar um backup antes.</p>',[
+    {label:'Cancelar'},
+    {label:'Importar',cls:'or',onClick:()=>{
+     let primeiro=null;
+     lista.forEach(e=>{
+      const n=novaEmpresa(e);n.meses=e.meses||{};
+      if(!primeiro)primeiro=n.id;
+      const i=S.empresas.findIndex(x=>x.id===n.id);
+      if(i>=0)S.empresas[i]=n;else S.empresas.push(n);
+     });
+     if(o.tabelas&&Array.isArray(o.empresas))S.tabelas=o.tabelas;
+     S.ativa=primeiro;
+     selMes=null;renderAll();toast('Backup importado');
+    }}
+   ]);
+  }catch(e){openModal('Arquivo inválido','<p>Não consegui ler este arquivo. Use um backup gerado por este painel (.json).</p>',[{label:'Ok',cls:'or'}])}
+ };
+ rd.readAsText(file);
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,tr');if(!t)return;
+ if(t.id==='btnNova'){formEmpresa(null);return}
+ if(t.id==='btnEdit'){const C=emp();if(C)formEmpresa(C);return}
+ if(t.id==='btnExp'){exportar();return}
+ if(t.id==='btnImp'){$('#fileImp').click();return}
+ if(t.id==='btnPrev'||t.id==='btnNext'){
+  const i=S.empresas.findIndex(x=>x.id===S.ativa),n=S.empresas.length;
+  if(n>1){S.ativa=S.empresas[(i+(t.id==='btnNext'?1:n-1))%n].id;selMes=null;renderAll()}
+  return;
+ }
+ if(t.id==='btnDel'){
+  const C=emp();if(!C)return;
+  openModal('Excluir empresa','<p>Excluir <b>'+esc(C.nome)+'</b> e todos os valores lançados nela? Esta ação não pode ser desfeita. Se tiver dúvida, baixe um <b>Backup</b> antes.</p>',[
+   {label:'Cancelar'},
+   {label:'Excluir',cls:'danger',onClick:()=>{
+    S.empresas=S.empresas.filter(x=>x.id!==C.id);
+    S.ativa=S.empresas.length?S.empresas[0].id:null;selMes=null;renderAll();toast('Empresa excluída');
+   }}
+  ]);
+  return;
+ }
+ if(t.id==='btnAno'){
+  const C=emp();
+  openModal('Adicionar ano','<div class="f"><label class="full">Ano<input type="number" id="f_novoano" min="2000" max="2100" value="'+(C.anos[C.anos.length-1]+1)+'"></label></div><div class="err" id="frmErr"></div>',[
+   {label:'Cancelar'},
+   {label:'Adicionar',cls:'or',onClick:()=>{
+    const y=parseInt($('#f_novoano').value,10);
+    if(!(y>=2000&&y<=2100)){$('#frmErr').textContent='Informe um ano válido.';return false}
+    if(C.anos.indexOf(y)<0)C.anos.push(y);
+    C.anos.sort();C.ano=y;pickSelMes();renderAnoBar();renderMensalRows();refresh();
+   }}
+  ]);
+  return;
+ }
+ if(t.dataset&&t.dataset.y){const C=emp();C.ano=parseInt(t.dataset.y,10);pickSelMes();renderAnoBar();renderMensalRows();refresh();return}
+ if(t.dataset&&t.dataset.a&&t.classList.contains('tab')){aba=t.dataset.a;showAba();return}
+ if(t.dataset&&t.dataset.an&&t.classList.contains('pill')){anexoView=t.dataset.an;renderAnexos();return}
+ if(t.id==='btnResetTab'){S.tabelas=null;renderAnexos();refresh();toast('Tabelas restauradas');return}
+ if(t.dataset&&t.dataset.act==='passo'){selMes=t.closest('tr').dataset.k;updateMensal();renderPasso();const p=$('#passo');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(t.tagName==='TR'&&t.dataset.k&&!e.target.closest('input,select,button')){selMes=t.dataset.k;updateMensal();renderPasso()}
+});
+
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='selEmp'){S.ativa=el.value;selMes=null;renderAll();return}
+ if(el.id==='chkDid'){S.didatico=el.checked;document.body.classList.toggle('did',S.didatico);save();return}
+ if(el.id==='fileImp'){if(el.files[0])importar(el.files[0]);el.value='';return}
+ if(el.id==='s_an'||el.id==='s_rbt'||el.id==='s_rec'){simular();return}
+ const tr=el.closest('#tblMensal tbody tr');
+ if(tr){
+  const k=tr.dataset.k,f=el.dataset.f;
+  if(f==='receita'){const v=parseBR(el.value);setMes(k,'receita',v);el.value=fmtIn(v);selMes=k}
+  else if(f==='anexo')setMes(k,'anexo',el.value||null);
+  else if(f==='pago')setMes(k,'pago',el.checked);
+  else if(f==='obs')setMes(k,'obs',el.value);
+  refresh();return;
+ }
+ const ta=el.closest('#tblAnexo');
+ if(ta){
+  if(!S.tabelas)S.tabelas=clone(DEFAULTS);
+  const an=ta.dataset.an,i=parseInt(el.closest('tr').dataset.i,10),v=parseBR(el.value),k=el.dataset.k;
+  if(k==='aliq')S.tabelas[an].aliq[i]=v;
+  else if(k==='ded')S.tabelas[an].ded[i]=v;
+  else S.tabelas[an].rep[i][parseInt(el.dataset.j,10)]=v;
+  el.value=dec(v,2);
+  const sum=S.tabelas[an].rep[i].reduce((x,y)=>x+y,0);
+  $('[data-sum]',el.closest('tr')).innerHTML=(Math.abs(sum-100)<0.015||sum===0)?'<span class="okc">'+dec(sum,2)+'%</span>':'<span class="erc">'+dec(sum,2)+'%</span>';
+  if(!$('#btnResetTab')){renderAnexosBannerOnly()}
+  refresh();
+ }
+});
+function renderAnexosBannerOnly(){
+ const card=$('#p_anexos .card');
+ if(card&&!$('#btnResetTab')){
+  const d=document.createElement('div');d.className='alert w';
+  d.innerHTML='As tabelas foram modificadas em relação ao padrão da lei. <button class="btn sm" id="btnResetTab">Restaurar padrão da lei</button>';
+  card.insertBefore(d,card.querySelector('.anobar'));
+ }
+}
+document.addEventListener('focusin',e=>{
+ const el=e.target;
+ if(el.matches&&el.matches('#tblMensal [data-f=receita]')){const v=parseBR(el.value);el.value=v?String(v).replace('.',','):'';el.select()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.matches&&e.target.matches('#tblMensal [data-f=receita]')){
+  e.preventDefault();
+  e.target.blur();
+  const tr=e.target.closest('tr').nextElementSibling;
+  if(tr){const n=$('[data-f=receita]',tr);if(n)n.focus()}
+ }
+});
+
+renderAll();
+
+(function(){
+ const m=(location.hash||'').match(/aba=(\w+)/);
+ if(m&&emp()){aba=m[1];showAba()}
+})();
+if(!storageOK)toast('Atenção: este navegador bloqueou o salvamento. Use o botão Backup.');
+window.__app={get S(){return S},refresh,renderAll};
+})();
+</script>
+</body>
+</html>

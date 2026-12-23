@@ -1,0 +1,57 @@
+{
+ "app": "painel-das-simples-nacional",
+ "v": 1,
+ "empresas": [
+  {
+   "id": "solomoon",
+   "nome": "Solomoon Cervejaria",
+   "cnpj": "",
+   "cnae": "11.13-5-02",
+   "desc": "Dados importados da planilha DAS Simples Nacional.xlsx",
+   "anexo": "II",
+   "fatorR": "nao",
+   "inicio": "2024-01",
+   "proporcional": true,
+   "presuncao": 8,
+   "anos": [
+    2024,
+    2025,
+    2026
+   ],
+   "ano": 2026,
+   "meses": {
+    "2024-01": {
+     "receita": 1000
+    },
+    "2025-01": {
+     "receita": 1760
+    },
+    "2025-07": {
+     "receita": 3710
+    },
+    "2025-08": {
+     "receita": 856
+    },
+    "2025-10": {
+     "receita": 2634
+    },
+    "2025-11": {
+     "receita": 6000
+    },
+    "2025-12": {
+     "receita": 550
+    },
+    "2026-03": {
+     "receita": 450
+    },
+    "2026-07": {
+     "receita": 2980
+    },
+    "2026-10": {
+     "receita": 4400
+    }
+   }
+  }
+ ],
+ "tabelas": null
+}
