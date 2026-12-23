@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel DAS Simples Nacional - Lucas de Assis</title>
+<meta name="description" content="Painel para apurar o DAS do Simples Nacional por empresa: receita mensal, RBT12, faixa, alíquota efetiva e repartição dos tributos.">
+<link rel="stylesheet" href="assets/icons/sharp-light.css">
+<style>
+  @font-face { font-family: "Clario"; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/fonts/Clario-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Clario"; font-weight: 500; font-style: normal; font-display: swap; src: url("assets/fonts/Clario-Medium.woff2") format("woff2"); }
+
+  :root {
+    --tr-orange: #D64000;
+    --tr-navy: #011B35;
+    --tr-white: #FFFFFF;
+    --tr-gray-1: #F9F7F5;
+    --tr-gray-2: #E5E5E5;
+    --tr-gray-3: #9F9F9F;
+    --tr-graphite: #212223;
+
+    --font: "Clario", "Arial", sans-serif;
+
+    --fs-caption: 14px;
+    --fs-body: 16px;
+    --fs-sub: 24px;
+    --fs-h2: 40px;
+    --fs-h1: 72px;
+
+    --margin: clamp(24px, 6.25vw, 96px);
+    --gutter: clamp(16px, 3.125vw, 48px);
+  }
+
+  * { box-sizing: border-box; border-radius: 0; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font); font-weight: 400; font-size: var(--fs-body); line-height: 1.5; color: var(--tr-graphite); background: var(--tr-white); }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3, .eyebrow, .btn, .tag, .stat-num, .step-num, .brand { font-weight: 500; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  :focus-visible { outline: 3px solid var(--tr-orange); outline-offset: 3px; }
+  .on-dark :focus-visible, .featured :focus-visible, dialog :focus-visible { outline-color: var(--tr-white); }
+
+  .skip { position: absolute; left: var(--margin); top: -80px; background: var(--tr-white); color: var(--tr-navy); padding: 12px 16px; z-index: 20; font-weight: 500; }
+  .skip:focus { top: 12px; }
+
+  .wrap { padding-inline: var(--margin); max-width: 1600px; margin-inline: auto; }
+  .grid9 { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--gutter); }
+
+  .on-dark { background: var(--tr-navy); color: var(--tr-white); }
+  .on-dark p { color: var(--tr-white); }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); padding-block: 28px; }
+  .brand { color: var(--tr-white); text-decoration: none; font-size: var(--fs-sub); line-height: 1.1; display: inline-flex; align-items: center; gap: 12px; }
+  .brand .bar { display: inline-block; width: 6px; height: 28px; background: var(--tr-orange); }
+  .nav { display: flex; gap: calc(var(--gutter) * 1.2); }
+  .nav a { color: var(--tr-white); text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; font-weight: 500; }
+  .nav a:hover { border-bottom-color: var(--tr-orange); }
+
+  .hero { position: relative; overflow: hidden; padding-block: clamp(48px, 9vw, 120px) clamp(64px, 9vw, 120px); }
+  .hero-way { position: absolute; width: clamp(360px, 46vw, 760px); right: calc(clamp(360px, 46vw, 760px) * -0.28); bottom: calc(clamp(360px, 46vw, 760px) * -0.3); pointer-events: none; }
+  .hero-copy { grid-column: 1 / span 6; position: relative; }
+  .eyebrow { font-size: var(--fs-sub); margin-bottom: 24px; color: var(--tr-white); }
+  h1 { font-size: var(--fs-h1); line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 24px; color: var(--tr-white); }
+  h1 .accent { color: var(--tr-orange); }
+  .nw { white-space: nowrap; }
+  .lead { font-size: var(--fs-sub); line-height: 1.4; max-width: 34ch; margin-bottom: 40px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font); font-size: var(--fs-body); line-height: 1.2; padding: 14px 24px; border: 2px solid transparent; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+  .btn .fasl { font-size: var(--fs-body); transition: transform .15s; }
+  .btn:hover .fasl { transform: translateX(4px); }
+  .btn-orange { background: var(--tr-orange); color: var(--tr-white); }
+  .btn-orange:hover { background: var(--tr-white); color: var(--tr-orange); border-color: var(--tr-orange); }
+  .btn-line-light { background: transparent; color: var(--tr-white); border-color: var(--tr-white); }
+  .btn-line-light:hover { background: var(--tr-white); color: var(--tr-navy); }
+  .btn-white { background: var(--tr-white); color: var(--tr-navy); }
+  .btn-white:hover { background: var(--tr-navy); color: var(--tr-white); border-color: var(--tr-white); }
+
+  .stats { position: relative; margin-top: clamp(48px, 7vw, 96px); padding-top: 32px; border-top: 1px solid var(--tr-white); max-width: 760px; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+  .stat-num { font-size: var(--fs-h2); line-height: 1.1; color: var(--tr-white); }
+  .stat-label { font-size: var(--fs-caption); color: var(--tr-white); margin-top: 4px; }
+
+  .tools { padding-block: clamp(56px, 8vw, 112px); }
+  .tools-head { margin-bottom: 32px; }
+  h2 { font-size: var(--fs-h2); line-height: 1.15; color: var(--tr-navy); margin-bottom: 12px; }
+  .section-lead { max-width: 60ch; }
+
+  .card { grid-column: span 3; display: flex; flex-direction: column; background: var(--tr-gray-1); border: 1px solid var(--tr-gray-2); padding: 28px; transition: border-color .15s; }
+  .card:hover { border-color: var(--tr-navy); }
+  .card .ico { font-size: 32px; color: var(--tr-orange); margin-bottom: 20px; }
+  .card h3 { font-size: var(--fs-sub); line-height: 1.2; color: var(--tr-navy); margin-bottom: 12px; }
+  .card p { margin-bottom: 20px; }
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--tr-navy); margin-top: auto; margin-bottom: 20px; }
+  .tag .fasl { font-size: var(--fs-caption); color: var(--tr-navy); }
+  .card .actions { gap: 12px; }
+
+  .featured { grid-column: span 6; background: var(--tr-orange); border-color: var(--tr-orange); color: var(--tr-white); padding: clamp(28px, 4vw, 48px); }
+  .featured:hover { border-color: var(--tr-navy); }
+  .featured .ico, .featured h3, .featured p, .featured .tag, .featured .tag .fasl { color: var(--tr-white); }
+  .featured h3 { font-size: var(--fs-h2); line-height: 1.1; }
+  .featured ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
+  .featured li { display: flex; gap: 12px; align-items: baseline; color: var(--tr-white); }
+  .featured li .fasl { font-size: var(--fs-body); color: var(--tr-white); }
+
+  .aside { grid-column: span 3; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+  .aside h3 { font-size: var(--fs-sub); color: var(--tr-navy); line-height: 1.2; }
+  .aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .aside li { display: flex; gap: 12px; align-items: baseline; }
+  .aside li .fasl { color: var(--tr-orange); }
+
+  .note { margin-top: 40px; display: flex; gap: 12px; align-items: baseline; max-width: 70ch; }
+  .note .fasl { color: var(--tr-navy); }
+
+  .how { padding-block: clamp(56px, 8vw, 112px); }
+  .how h2 { color: var(--tr-white); margin-bottom: 48px; }
+  .step { grid-column: span 3; }
+  .step-num { font-size: var(--fs-h2); line-height: 1; color: var(--tr-orange); margin-bottom: 16px; }
+  .step h3 { font-size: var(--fs-sub); color: var(--tr-white); margin-bottom: 8px; }
+  .wp { --w: 96px; position: relative; width: var(--w); height: calc(var(--w) * 128 / 435); overflow: hidden; margin-bottom: 20px; }
+  .wp img { position: absolute; left: 0; width: var(--w); height: auto; top: calc(var(--w) * -161 / 435); }
+
+  footer.foot { padding-block: 40px; border-top: 1px solid var(--tr-white); }
+  .foot-copy { display: grid; gap: 8px; font-size: var(--fs-caption); max-width: 60ch; }
+  .foot-copy a { color: var(--tr-white); font-weight: 500; }
+
+  dialog { width: min(1280px, 94vw); height: 90vh; padding: 0; border: 0; background: var(--tr-white); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: var(--tr-navy); }
+  .dlg-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--tr-navy); color: var(--tr-white); }
+  .dlg-title { font-weight: 500; font-size: var(--fs-body); }
+  .dlg-actions { display: flex; gap: 8px; }
+  .dlg-actions .btn { padding: 8px 14px; font-size: var(--fs-caption); }
+  dialog iframe { flex: 1; width: 100%; border: 0; background: var(--tr-white); }
+
+  .js .reveal { transform: translateY(24px); transition: transform .5s ease; }
+  .js .reveal.in { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { transform: none; transition: none; }
+    .card, .btn, .btn .fasl { transition: none; }
+    .btn:hover .fasl { transform: none; }
+  }
+
+  @media (max-width: 960px) {
+    :root { --fs-h1: 40px; --fs-h2: 28px; --fs-sub: 20px; }
+    .grid9 { grid-template-columns: minmax(0, 1fr); }
+    .hero-copy, .card, .featured, .step, .aside { grid-column: 1 / -1; }
+    .nav { display: none; }
+    .stats { grid-template-columns: minmax(0, 1fr); }
+    .hero-way { right: -45%; bottom: -25%; width: 420px; }
+    .step + .step { margin-top: 32px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#ferramenta">Ir para a ferramenta</a>
+
+<div class="on-dark">
+  <header class="top wrap">
+    <a class="brand" href="./"><span class="bar" aria-hidden="true"></span>Painel DAS</a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#ferramenta">Ferramenta</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="https://github.com/Lucaspimenta2k24/Painel-DAS">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img class="hero-way" src="assets/waypoints/radial-waypoint-03.svg" alt="" aria-hidden="true">
+    <div class="wrap">
+      <div class="grid9">
+        <div class="hero-copy">
+          <p class="eyebrow">Apuração do Simples Nacional</p>
+          <h1>Do faturamento ao DAS. <span class="nw">Com <span class="accent">clareza.</span></span></h1>
+          <p class="lead">Lance a receita de cada mês e veja a faixa, a alíquota e o valor do DAS de cada empresa.</p>
+          <div class="actions">
+            <a class="btn btn-orange" href="painel/">Abrir o painel <span class="fasl fa-arrow-right" aria-hidden="true"></span></a>
+            <a class="btn btn-line-light" href="https://github.com/Lucaspimenta2k24/Painel-DAS">Ver no GitHub</a>
+          </div>
+          <div class="stats" aria-label="Resumo">
+            <div><div class="stat-num"><span data-count="5">5</span></div><div class="stat-label">anexos do Simples (I a V)</div></div>
+            <div><div class="stat-num"><span data-count="12">12</span></div><div class="stat-label">meses por ano, por empresa</div></div>
+            <div><div class="stat-num"><span data-count="0">0</span></div><div class="stat-label">instalações</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="tools wrap" id="ferramenta" aria-labelledby="t-ferramenta">
+    <div class="tools-head reveal">
+      <h2 id="t-ferramenta">Ferramenta</h2>
+      <p class="section-lead">Abra o painel em uma página própria ou veja uma prévia aqui mesmo.</p>
+    </div>
+
+    <div class="grid9">
+      <article class="card featured reveal">
+        <span class="fasl fa-calculator ico" aria-hidden="true"></span>
+        <h3>Painel DAS Simples Nacional</h3>
+        <p>Transforma a planilha de apuração em um painel interativo: edite os valores, alterne entre empresas e acompanhe o DAS mês a mês.</p>
+        <ul>
+          <li><span class="fasl fa-check" aria-hidden="true"></span>Várias empresas, cada uma com seus próprios valores</li>
+          <li><span class="fasl fa-check" aria-hidden="true"></span>RBT12, faixa, alíquota efetiva e DAS calculados com passo a passo</li>
+          <li><span class="fasl fa-check" aria-hidden="true"></span>Repartição por tributo e tabelas dos Anexos I a V editáveis</li>
+          <li><span class="fasl fa-lock" aria-hidden="true"></span>Os dados ficam só no seu navegador, com backup em arquivo</li>
+        </ul>
+        <span class="tag"><span class="fasl fa-folder" aria-hidden="true"></span>Contabilidade</span>
+        <div class="actions">
+          <a class="btn btn-white" href="painel/">Abrir ferramenta <span class="fasl fa-arrow-right" aria-hidden="true"></span></a>
+          <button class="btn btn-line-light" type="button" data-preview="painel/" data-title="Painel DAS Simples Nacional">Pré-visualizar</button>
+        </div>
+      </article>
+
+      <div class="aside reveal">
+        <h3>O que você encontra no painel</h3>
+        <ul>
+          <li><span class="fasl fa-table" aria-hidden="true"></span>Apuração mensal com o cálculo explicado em cada mês</li>
+          <li><span class="fasl fa-chart-simple" aria-hidden="true"></span>Resumo do ano com alertas de limite e sublimite</li>
+          <li><span class="fasl fa-file-lines" aria-hidden="true"></span>Exportação em CSV e backup em JSON</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="note"><span class="fasl fa-circle-info" aria-hidden="true"></span><span>O painel apoia a apuração. Confira sempre a legislação vigente e as fontes oficiais antes de recolher o DAS.</span></p>
+  </section>
+
+  <section class="how on-dark" id="como-funciona" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como" class="reveal">Como funciona</h2>
+      <div class="grid9">
+        <div class="step reveal">
+          <div class="wp"><img src="assets/waypoints/linear-waypoint-01.svg" alt="" aria-hidden="true"></div>
+          <div class="step-num">1</div>
+          <h3>Cadastre</h3>
+          <p>Inclua a empresa, o Anexo do Simples e o início das atividades.</p>
+        </div>
+        <div class="step reveal">
+          <div class="wp"><img src="assets/waypoints/linear-waypoint-01.svg" alt="" aria-hidden="true"></div>
+          <div class="step-num">2</div>
+          <h3>Lance a receita</h3>
+          <p>Digite a receita bruta de cada mês. O painel salva na empresa certa.</p>
+        </div>
+        <div class="step reveal">
+          <div class="wp"><img src="assets/waypoints/linear-waypoint-01.svg" alt="" aria-hidden="true"></div>
+          <div class="step-num">3</div>
+          <h3>Confira o DAS</h3>
+          <p>Veja a faixa, a alíquota efetiva, o valor e como ele se divide entre os tributos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot on-dark">
+  <div class="wrap">
+    <div class="foot-copy">
+      <p>Criado por Lucas de Assis. Veja os projetos em <a href="https://github.com/Lucaspimenta2k24">github.com/Lucaspimenta2k24</a>.</p>
+      <p>Visual baseado na identidade da Thomson Reuters™.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog id="previa" aria-labelledby="previa-titulo">
+  <div class="dlg-bar">
+    <span class="dlg-title" id="previa-titulo"></span>
+    <div class="dlg-actions">
+      <a class="btn btn-white" id="previa-abrir" href="#" target="_blank" rel="noopener">Abrir em nova aba <span class="fasl fa-arrow-up-right-from-square" aria-hidden="true"></span></a>
+      <button class="btn btn-line-light" type="button" id="previa-fechar"><span class="fasl fa-xmark" aria-hidden="true"></span> Fechar</button>
+    </div>
+  </div>
+  <iframe id="previa-frame" title="Pré-visualização da ferramenta" sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-modals"></iframe>
+</dialog>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  var dlg = document.getElementById('previa');
+  var frame = document.getElementById('previa-frame');
+  var titulo = document.getElementById('previa-titulo');
+  var abrir = document.getElementById('previa-abrir');
+  document.querySelectorAll('[data-preview]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var url = b.getAttribute('data-preview');
+      titulo.textContent = b.getAttribute('data-title');
+      abrir.setAttribute('href', url);
+      frame.src = url;
+      if (dlg.showModal) { dlg.showModal(); } else { window.location.href = url; }
+    });
+  });
+  document.getElementById('previa-fechar').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('close', function () { frame.src = 'about:blank'; });
+
+  var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var alvos = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduzir) {
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    alvos.forEach(function (a) { io.observe(a); });
+  } else {
+    alvos.forEach(function (a) { a.classList.add('in'); });
+  }
+
+  var nums = document.querySelectorAll('[data-count]');
+  if (!reduzir) {
+    nums.forEach(function (n) {
+      var alvo = parseInt(n.getAttribute('data-count'), 10);
+      if (!alvo) return;
+      var ini = null;
+      n.textContent = '0';
+      function passo(ts) {
+        if (ini === null) ini = ts;
+        var p = Math.min((ts - ini) / 900, 1);
+        n.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(passo);
+      }
+      requestAnimationFrame(passo);
+    });
+  }
+})();
+</script>
+</body>
+</html>
